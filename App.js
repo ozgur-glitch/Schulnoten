@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { 
   Text, View, StyleSheet, ScrollView, TouchableOpacity, 
   TextInput, Modal, SafeAreaView, FlatList, StatusBar, Dimensions, Linking, Share, Alert,
-  ActivityIndicator, Platform
+  ActivityIndicator, Platform, ImageBackground
 } from 'react-native'; 
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import * as FileSystem from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
 
+const HEADER_IMAGE = require('./header.png');
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 // Speicher-Schlüssel auf v29 erhöht
@@ -681,6 +682,7 @@ export default function App() {
 
   const dynamicStyles = StyleSheet.create({
     container: { backgroundColor: THEME.background },
+    headerBannerContainer: { backgroundColor: THEME.secondary },
     navHeaderFixed: { backgroundColor: THEME.secondary },
     navTabText: { color: '#94A3B8' },
     navTabTextActive: { color: THEME.white },
@@ -754,7 +756,17 @@ export default function App() {
   return (
     <SafeAreaView style={[styles.container, dynamicStyles.container]}>
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
-      
+
+      {/* Statischer Header mit Hintergrundbild header.png (ohne zusätzliche Überschrift) */}
+      <View style={[styles.headerBannerContainer, dynamicStyles.headerBannerContainer]}>
+        <ImageBackground
+          source={HEADER_IMAGE}
+          style={styles.headerBannerImage}
+          resizeMode="cover"
+        />
+      </View>
+
+      {/* Navigation (zuvor direkt am oberen Rand platziert) */}
       <View style={[styles.navHeaderFixed, dynamicStyles.navHeaderFixed]}>
         {coreTabs.map(tab => (
           <TouchableOpacity 
@@ -919,47 +931,70 @@ export default function App() {
 
       {activeTab === 'manual' && (
         <ScrollView style={styles.tabContent} contentContainerStyle={{ padding: 20 }}>
-          <Text style={[styles.sectionHeader, dynamicStyles.sectionHeader]}>📖 Benutzerhandbuch</Text>
-          <Text style={[styles.subHeader, dynamicStyles.subHeader]}>Willkommen in deiner Musterschule-App! Hier erfährst du, wie du alle Funktionen optimal nutzt.</Text>
+          <Text style={[styles.sectionHeader, dynamicStyles.sectionHeader]}>📖 Schnellstart & Handbuch</Text>
+          <Text style={[styles.subHeader, dynamicStyles.subHeader]}>
+            Neu hier? In weniger als 2 Minuten weißt du, wo alles liegt und wie du die App im Schulalltag nutzt.
+          </Text>
 
+          {/* Schnellstart für Erstnutzer */}
+          <View style={[styles.linkCard, dynamicStyles.linkCard, { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 14, borderLeftWidth: 5, borderLeftColor: THEME.success }]}>
+            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.success, marginBottom: 6 }]}>🚀 In 3 Schritten startklar (für Erstnutzer)</Text>
+            <Text style={[styles.linkDesc, dynamicStyles.linkDesc, { lineHeight: 21, color: THEME.textMain }]}>
+              <Text style={{ fontWeight: '800' }}>Schritt 1 – Klasse einstellen:</Text> Gehe auf <Text style={{ fontWeight: '700' }}>Muster</Text> und trage oben deine Klasse ein (z.B. <Text style={{ fontWeight: '700' }}>5b</Text>), damit der Vertretungsplan zu deiner Klasse passt.{'\n'}
+              <Text style={{ fontWeight: '800' }}>Schritt 2 – Stundenplan füllen:</Text> Wechsle auf <Text style={{ fontWeight: '700' }}>Plan</Text> und <Text style={{ fontWeight: '700' }}>drücke lange (ca. 0,3 Sek.)</Text> auf eine Stunde, um dein Fach zu wählen.{'\n'}
+              <Text style={{ fontWeight: '800' }}>Schritt 3 – Erste Note eintragen:</Text> Öffne <Text style={{ fontWeight: '700' }}>Noten</Text>, tippe oben rechts auf <Text style={{ fontWeight: '700' }}>+</Text>, wähle Fach, Note und Datum – fertig!
+            </Text>
+          </View>
+
+          {/* Oben liegende Bereiche */}
           <View style={[styles.linkCard, dynamicStyles.linkCard, { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 12 }]}>
-            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>📝 1. Noten & Suche</Text>
+            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>🧭 Oben: Banner & Navigation</Text>
             <Text style={[styles.linkDesc, dynamicStyles.linkDesc, { lineHeight: 20, color: THEME.textMain }]}>
-              • Tippe auf das Plus-Symbol (+), um eine neue Note hinzuzufügen.{'\n'}
-              • Nutze das <Text style={{ fontWeight: '700' }}>Suchfeld im Noten-Tab</Text>, um gezielt nach einzelnen Fächern zu filtern (mit ✕ schnell löschbar).{'\n'}
-              • Wähle aus vordefinierten Fächern oder erstelle ein eigenes Fach mit Wunschfarbe.
+              • Ganz oben siehst du das <Text style={{ fontWeight: '700' }}>Header-Banner</Text> der App.{'\n'}
+              • Direkt darunter findest du die <Text style={{ fontWeight: '700' }}>6 Hauptbereiche</Text>: <Text style={{ fontWeight: '700' }}>Muster</Text>, <Text style={{ fontWeight: '700' }}>Noten</Text>, <Text style={{ fontWeight: '700' }}>Statistik</Text>, <Text style={{ fontWeight: '700' }}>Plan</Text>, <Text style={{ fontWeight: '700' }}>Handbuch</Text> und <Text style={{ fontWeight: '700' }}>Backup</Text>.
             </Text>
           </View>
 
           <View style={[styles.linkCard, dynamicStyles.linkCard, { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 12 }]}>
-            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>📊 2. Statistik & Trends</Text>
+            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>🏫 1. Muster & Vertretungsplan</Text>
             <Text style={[styles.linkDesc, dynamicStyles.linkDesc, { lineHeight: 20, color: THEME.textMain }]}>
-              • Zeigt deinen Notendurchschnitt sowie den Trendvergleich (3, 6 und 12 Monate).{'\n'}
-              • Die Noten-Badges sind kontrastreich umrandet für beste Lesbarkeit.
+              • Gib oben deine <Text style={{ fontWeight: '700' }}>Klasse</Text> (z.B. <Text style={{ fontWeight: '700' }}>5b</Text>) ein und tippe bei Bedarf auf <Text style={{ fontWeight: '700' }}>🔄 Aktualisieren</Text>, um aktuelle Vertretungen zu laden.{'\n'}
+              • Darunter findest du Schnelllinks zu wichtigen Schulportalen (Infos, Termine, Schulportal, Kapiert.de, Mensa).
             </Text>
           </View>
 
           <View style={[styles.linkCard, dynamicStyles.linkCard, { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 12 }]}>
-            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>📅 3. Stundenplan & Hausaufgaben</Text>
+            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>📝 2. Noten eintragen, suchen & bearbeiten</Text>
             <Text style={[styles.linkDesc, dynamicStyles.linkDesc, { lineHeight: 20, color: THEME.textMain }]}>
-              • <Text style={{ fontWeight: '700' }}>Kurz drücken:</Text> Hausaufgaben und Prüfungsdaten eintragen.{'\n'}
-              • <Text style={{ fontWeight: '700' }}>Lang drücken:</Text> Das Fach für diesen Raster-Slot auswählen.{'\n'}
-              • Über den <Text style={{ fontWeight: '700' }}>„📚 Hausaufgaben“-Button</Text> direkt im Stundenplan öffnest du deine separate Aufgabenliste zum Abhaken!
+              • <Text style={{ fontWeight: '700' }}>Neu anlegen:</Text> Tippe oben rechts auf <Text style={{ fontWeight: '700' }}>+</Text>. Du kannst ein fertiges Fach wählen oder ein eigenes Fach inklusive Farbe anlegen.{'\n'}
+              • <Text style={{ fontWeight: '700' }}>Bearbeiten oder löschen:</Text> Tippe auf eine bestehende Note in der Liste, um sie zu ändern oder zu entfernen.{'\n'}
+              • <Text style={{ fontWeight: '700' }}>Filtern:</Text> Tippe ins Suchfeld (z.B. „Mathe“), um nur Noten dieses Fachs zu sehen; mit <Text style={{ fontWeight: '700' }}>✕</Text> leerst du die Suche sofort.
             </Text>
           </View>
 
           <View style={[styles.linkCard, dynamicStyles.linkCard, { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 12 }]}>
-            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>🏫 4. Muster & Vertretungsplan</Text>
+            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>📊 3. Statistik & Trends verstehen</Text>
             <Text style={[styles.linkDesc, dynamicStyles.linkDesc, { lineHeight: 20, color: THEME.textMain }]}>
-              • Gib oben deine Klasse (z.B. <Text style={{ fontWeight: '700' }}>5b</Text>) ein, um den Vertretungsplan abzurufen.{'\n'}
-              • Nutze die direkten Links zu den Musterschule-Infoseiten.
+              • Zeigt deinen <Text style={{ fontWeight: '700' }}>Gesamtdurchschnitt</Text> und deine Entwicklung über <Text style={{ fontWeight: '700' }}>3, 6 und 12 Monate</Text>.{'\n'}
+              • Jedes Fach bekommt einen eigenen Balken und eine Trend-Anzeige, damit du Stärken und Baustellen sofort erkennst.
+            </Text>
+          </View>
+
+          <View style={[styles.linkCard, dynamicStyles.linkCard, { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 12 }]}>
+            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>📅 4. Stundenplan, Hausaufgaben & Prüfungen</Text>
+            <Text style={[styles.linkDesc, dynamicStyles.linkDesc, { lineHeight: 20, color: THEME.textMain }]}>
+              • <Text style={{ fontWeight: '700' }}>Kurz antippen:</Text> Trägt für die gewählte Stunde eine <Text style={{ fontWeight: '700' }}>Hausaufgabe</Text> oder ein <Text style={{ fontWeight: '700' }}>Prüfungsdatum</Text> ein (erscheint als 📝 bzw. 📅 im Feld).{'\n'}
+              • <Text style={{ fontWeight: '700' }}>Lang drücken:</Text> Legt das <Text style={{ fontWeight: '700' }}>Fach</Text> (oder „Slot leeren“) für diese Stunde fest.{'\n'}
+              • <Text style={{ fontWeight: '700' }}>Hausaufgaben-Liste:</Text> Über den Button <Text style={{ fontWeight: '700' }}>„📚 Hausaufgaben“</Text> oben im Plan siehst du alle Aufgaben auf einen Blick und hakst erledigte einfach ab.{'\n'}
+              • <Text style={{ fontWeight: '700' }}>Countdowns:</Text> Kommende Arbeiten und Ferien erscheinen automatisch als Countdown über dem Plan.
             </Text>
           </View>
 
           <View style={[styles.linkCard, dynamicStyles.linkCard, { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 20 }]}>
-            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>💾 5. Backup & Design</Text>
+            <Text style={[styles.linkTitle, dynamicStyles.linkTitle, { color: THEME.primary }]}>💾 5. Design & Datensicherung (Backup)</Text>
             <Text style={[styles.linkDesc, dynamicStyles.linkDesc, { lineHeight: 20, color: THEME.textMain }]}>
-              • Wechsle zwischen Light- und Dark-Mode und sichere deine Daten als JSON-Datei oder teile deinen Stundenplan als Text.
+              • Deine Daten speichern sich automatisch auf deinem Gerät.{'\n'}
+              • Unter <Text style={{ fontWeight: '700' }}>Backup</Text> kannst du zwischen <Text style={{ fontWeight: '700' }}>Light- und Dark-Mode</Text> wechseln, deinen Stundenplan als Text teilen und deine Noten + Pläne als <Text style={{ fontWeight: '700' }}>JSON-Datei</Text> exportieren oder wieder importieren (z.B. beim Handywechsel).
             </Text>
           </View>
         </ScrollView>
@@ -1376,6 +1411,15 @@ export default function App() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   tabContent: { flex: 1 },
+  headerBannerContainer: {
+    width: '100%',
+    height: 110,
+    overflow: 'hidden',
+  },
+  headerBannerImage: {
+    width: '100%',
+    height: '100%',
+  },
   navHeaderFixed: { 
     flexDirection: 'row', 
     justifyContent: 'space-between', 
